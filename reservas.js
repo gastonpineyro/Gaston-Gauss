@@ -33,7 +33,10 @@
         { id: "bota-walker-mediana", nombre: "Mediana" },
         { id: "bota-walker-grande", nombre: "Grande" },
       ],
-      duraciones: [{ dias: 30, precio: 16000 }],
+      duraciones: [
+        { dias: 15, precio: 12000 },
+        { dias: 30, precio: 20000 },
+      ],
     },
     {
       id: "magneto",

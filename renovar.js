@@ -17,12 +17,17 @@
       { dias: 15, precio: 29000 },
       { dias: 30, precio: 50000 },
     ],
+    "bota-walker": [
+      { dias: 15, precio: 12000 },
+      { dias: 30, precio: 20000 },
+    ],
   };
 
   function duracionesDisponibles(productoId) {
     if (!productoId) return null;
     if (DURACIONES_POR_PRODUCTO[productoId]) return DURACIONES_POR_PRODUCTO[productoId];
     if (productoId.indexOf("magneto") === 0) return DURACIONES_POR_PRODUCTO.magneto;
+    if (productoId.indexOf("bota-walker") === 0) return DURACIONES_POR_PRODUCTO["bota-walker"];
     return null;
   }
 

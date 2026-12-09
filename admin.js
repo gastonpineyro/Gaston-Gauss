@@ -28,6 +28,10 @@
     "magneto-placas": { 15: 25000, 30: 46000 },
     "magneto-tubos": { 15: 25000, 30: 46000 },
     "magneto-tubo-placas": { 15: 29000, 30: 50000 },
+    "bota-walker": { 15: 12000, 30: 20000 },
+    "bota-walker-chica": { 15: 12000, 30: 20000 },
+    "bota-walker-mediana": { 15: 12000, 30: 20000 },
+    "bota-walker-grande": { 15: 12000, 30: 20000 },
   };
 
   // El Magneto es un solo equipo (un QR, un stock): el modelo (placas, tubos,
@@ -2612,7 +2616,7 @@
     /* ---------------------- Nuevo pedido desde el admin ---------------------- */
     var PRECIOS_ALQUILER_BASE = {
       muletas: { 30: 18000 },
-      "bota-walker": { 30: 16000 },
+      "bota-walker": { 15: 12000, 30: 20000 },
       "silla-de-ruedas": { 30: 40000 },
       andador: { 30: 25000 },
       "roll-out": { 30: 40000 },
