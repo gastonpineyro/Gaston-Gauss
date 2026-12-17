@@ -170,6 +170,16 @@ var GaussDB = (function () {
    * devuelve { ok:false } y el flujo de WhatsApp sigue andando igual,
    * para que un problema de conexión nunca le impida a alguien reservar.
    */
+  function nuevoIdPedido() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+    var b = new Uint8Array(16);
+    window.crypto.getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    var h = Array.prototype.map.call(b, function (x) { return (x + 0x100).toString(16).slice(1); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+
   async function crearPedido(pedido) {
     var db = obtenerCliente();
     if (!db) return { ok: false, motivo: "sin-configurar" };
@@ -192,12 +202,16 @@ var GaussDB = (function () {
         direccion: pedido.direccion || null,
         lesion: pedido.lesion || null,
       };
-      var resultado = await db.from("pedidos").insert(fila).select().single();
+      // El id se genera acá y se inserta SIN pedir la fila de vuelta: así el
+      // sitio público no necesita permiso para leer la tabla pedidos (que
+      // tiene DNI, dirección, teléfono y lesión de cada cliente).
+      fila.id = nuevoIdPedido();
+      var resultado = await db.from("pedidos").insert(fila);
       if (resultado.error) {
         console.warn("GaussDB: no se pudo guardar el pedido ->", resultado.error.message);
         return { ok: false, motivo: resultado.error.message };
       }
-      return { ok: true, pedido: resultado.data };
+      return { ok: true, pedido: { id: fila.id } };
     } catch (e) {
       console.warn("GaussDB: error de conexión al guardar el pedido ->", e);
       return { ok: false, motivo: String(e) };
@@ -328,14 +342,11 @@ var GaussDB = (function () {
     var db = obtenerCliente();
     if (!db) return { ok: false, motivo: "sin-configurar" };
     try {
-      var resultado = await db
-        .from("pedidos")
-        .select(
-          "id, producto_id, producto_nombre, nombre, fecha_desde, fecha_hasta, duracion_dias, total, estado, pago_pendiente_revision"
-        )
-        .eq("id", pedidoId)
-        .single();
+      // Función segura en la base: devuelve solo estas columnas de UN pedido
+      // (el que el cliente tiene en su link), sin abrir la tabla entera.
+      var resultado = await db.rpc("pedido_para_renovar", { p_id: pedidoId });
       if (resultado.error) return { ok: false, motivo: resultado.error.message };
+      if (!resultado.data) return { ok: false, motivo: "no-encontrado" };
       return { ok: true, pedido: resultado.data };
     } catch (e) {
       return { ok: false, motivo: String(e) };

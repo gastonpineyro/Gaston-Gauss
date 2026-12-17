@@ -101,14 +101,33 @@ create policy "insertar_pedidos_publico"
     to public
     with check (true);
 
--- Cualquiera puede leer SOLO lo necesario para calcular disponibilidad
--- (fechas y producto), no datos personales. Se filtra en la app, pero
--- además restringimos las columnas visibles con una vista.
+-- Leer la tabla completa: solo usuarios logueados (admin). El sitio
+-- público usa la vista disponibilidad_publica y la función
+-- pedido_para_renovar, que no exponen DNI, dirección, teléfono ni lesión.
 drop policy if exists "leer_pedidos_publico" on pedidos;
-create policy "leer_pedidos_publico"
+drop policy if exists "leer_pedidos_admin" on pedidos;
+create policy "leer_pedidos_admin"
     on pedidos for select
-    to public
+    to authenticated
     using (true);
+
+create or replace function pedido_para_renovar(p_id uuid)
+returns json
+language sql
+security definer
+set search_path = public
+as $$
+  select json_build_object(
+    'id', id, 'producto_id', producto_id, 'producto_nombre', producto_nombre,
+    'nombre', nombre, 'fecha_desde', fecha_desde, 'fecha_hasta', fecha_hasta,
+    'duracion_dias', duracion_dias, 'total', total, 'estado', estado,
+    'pago_pendiente_revision', pago_pendiente_revision
+  )
+  from pedidos
+  where id = p_id;
+$$;
+revoke all on function pedido_para_renovar(uuid) from public;
+grant execute on function pedido_para_renovar(uuid) to anon, authenticated;
 
 -- Actualizar (cambiar estado) y borrar: solo usuarios logueados (admin)
 drop policy if exists "actualizar_pedidos_admin" on pedidos;
@@ -153,9 +172,10 @@ create policy "subir_comprobantes_publico"
     with check (bucket_id = 'comprobantes');
 
 drop policy if exists "leer_comprobantes_publico" on storage.objects;
-create policy "leer_comprobantes_publico"
+drop policy if exists "leer_comprobantes_admin" on storage.objects;
+create policy "leer_comprobantes_admin"
     on storage.objects for select
-    to public
+    to authenticated
     using (bucket_id = 'comprobantes');
 
 -- Función segura: permite que un visitante SIN login marque su propio
