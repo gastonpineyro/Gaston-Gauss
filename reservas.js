@@ -41,10 +41,10 @@
     {
       id: "magneto",
       nombre: "Equipo de Magnetoterapia",
-      imagen: "magneto.png",
+      imagen: "magneto.webp",
       variantes: [
         { id: "magneto-placas", nombre: "Con placas", imagen: "magneto-placas.jpg" },
-        { id: "magneto-tubos", nombre: "Con tubos", imagen: "magneto.png" },
+        { id: "magneto-tubos", nombre: "Con tubos", imagen: "magneto.webp" },
         { id: "magneto-tubo-placas", nombre: "Tubo y placas", imagen: "magneto-tubo-placas.webp", precios: { 15: 29000, 30: 50000 } },
       ],
       duraciones: [
@@ -105,16 +105,21 @@
     return partes[2] + "/" + partes[1] + "/" + partes[0];
   }
 
+  // AAAA-MM-DD con la hora local (antes se usaba la hora de Londres y de 21 a 24 hs adelantaba un día).
+  function fechaLocalISO(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
   function hoyISO(offsetDias) {
     var fecha = new Date();
     fecha.setDate(fecha.getDate() + (offsetDias || 0));
-    return fecha.toISOString().slice(0, 10);
+    return fechaLocalISO(fecha);
   }
 
   function calcularFechaHasta(fechaDesdeStr, dias) {
     var fecha = new Date(fechaDesdeStr + "T00:00:00");
     fecha.setDate(fecha.getDate() + (dias - 1));
-    return fecha.toISOString().slice(0, 10);
+    return fechaLocalISO(fecha);
   }
 
   function equipoPorId(id) {

@@ -63,11 +63,18 @@
     }).format(numero);
   }
 
+  // Fecha de hoy (u otra) en formato AAAA-MM-DD según la hora local, no la de Londres:
+  // con toISOString(), de 21 a 24 hs en Argentina ya daba el día siguiente.
+  function fechaLocalISO(fecha) {
+    var d = fecha || new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
   function calcularFechaHasta(fechaDesdeStr, dias) {
     if (!fechaDesdeStr || !dias) return fechaDesdeStr;
     var fecha = new Date(fechaDesdeStr + "T00:00:00");
     fecha.setDate(fecha.getDate() + (parseInt(dias, 10) - 1));
-    return fecha.toISOString().slice(0, 10);
+    return fechaLocalISO(fecha);
   }
 
   function formatearFecha(fechaISO) {
@@ -501,6 +508,11 @@
     var radioMod = modalidadName ? document.querySelector('input[name="' + modalidadName + '"]:checked') : null;
     var esAlquiler = radioMod ? radioMod.getAttribute("data-alquiler") === "1" : boton.getAttribute("data-alquiler") === "1";
     var bloquear = sinStockProducto && esAlquiler;
+    // El aviso de "Sin stock" es del alquiler: si eligen Venta no se muestra,
+    // porque el botón de compra sigue habilitado y confundía.
+    var avisoDisp = document.getElementById("disponibilidadProducto");
+    if (avisoDisp && avisoDisp.classList.contains("sin-stock")) avisoDisp.hidden = !esAlquiler;
+    else if (avisoDisp) avisoDisp.hidden = false;
     if (bloquear) {
       boton.textContent = "Sin stock";
       boton.disabled = true;
@@ -530,7 +542,7 @@
     }
 
     var varianteId = radioVariante.getAttribute("data-variante");
-    var hoy = new Date().toISOString().slice(0, 10);
+    var hoy = fechaLocalISO();
 
     contenedor.classList.remove("d-none");
     contenedor.className = "disponibilidad-producto consultando";
@@ -555,6 +567,7 @@
       contenedor.className = "disponibilidad-producto sin-stock";
       contenedor.textContent = "Sin stock disponible en este momento. Consultanos por WhatsApp para ver cuándo se libera.";
     }
+    refrescarBotonAgregar();
   }
 
   /* ---------------------- Link al formulario de pedido ---------------------- */
@@ -924,7 +937,7 @@
     precargarDatosAlquiler();
     renderizarCarrito();
 
-    var hoy = new Date().toISOString().slice(0, 10);
+    var hoy = fechaLocalISO();
     var campoDesde = document.getElementById("campoFechaDesde");
     if (campoDesde) campoDesde.min = hoy;
 

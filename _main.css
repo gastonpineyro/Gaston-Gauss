@@ -1730,6 +1730,11 @@ video,
 svg {
   max-width: 100%;
 }
+/* Las imágenes tienen width y height en el HTML (para que la página no salte al cargar);
+   esto mantiene la proporción cuando se achican. */
+img {
+  height: auto;
+}
 /* El gutter grande de Bootstrap (g-5) saca la fila 24px afuera del
    contenedor; en pantallas chicas se achica para que no se desborde. */
 @media (max-width: 991.98px) {
@@ -2156,3 +2161,26 @@ svg {
 .banda-reservar-texto span { font-size: 14px; color: #6c757d; }
 .banda-reservar .btn-reservar-alquiler { padding: 11px 24px; font-size: 16px; white-space: nowrap; }
 @media (max-width: 576px) { .banda-reservar { flex-direction: column; text-align: center; } .banda-reservar-texto { text-align: center; } .banda-reservar .btn-reservar-alquiler { width: 100%; } }
+
+/* --- PREGUNTAS FRECUENTES (inicio) --- */
+.seccion-preguntas {
+  max-width: 760px;
+  margin: 3rem auto 1rem;
+  padding: 0 1rem;
+}
+.seccion-preguntas .pregunta {
+  border: 1px solid #e3e5e8;
+  border-radius: 10px;
+  background: #fff;
+  margin-bottom: 0.75rem;
+  padding: 0.9rem 1.1rem;
+}
+.seccion-preguntas summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #333;
+}
+.seccion-preguntas .pregunta p {
+  margin: 0.6rem 0 0;
+  color: #555;
+}
